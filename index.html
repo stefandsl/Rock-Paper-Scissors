@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <title>Rock Paper Scissors Game</title>
@@ -8,17 +8,17 @@
 
   <body>
     <header>
-      <h1>Rock Paper Scissors</h1>
+      <h1 data-i18n="text_001">Rock Paper Scissors</h1>
     </header>
 
     <div class="score-board">
-      <div id="user-label" class="badge">user</div>
-      <div id="computer-label" class="badge">comp</div>
+      <div id="user-label" class="badge" data-i18n="text_002">user</div>
+      <div id="computer-label" class="badge" data-i18n="text_003">comp</div>
       <span id="user-score">0</span>:<span id="computer-score">0</span>
     </div>
 
     <div class="result">
-      <p>Paper covers rock. You win!</p>
+      <p data-i18n="text_004">Paper covers rock. You win!</p>
     </div>
 
     <div class="choices">
@@ -33,7 +33,64 @@
       </div>
     </div>
 
-    <p id="action-message">Make your move</p>
+    <p id="action-message" data-i18n="text_005">Make your move</p>
     <script src="script.js" charset="utf-8"></script>
-  </body>
+  
+<!-- ds70-i18n-automation:v1 -->
+<style id="ds70-i18n-style">
+  #ds70-i18n-control { position: fixed; top: 12px; right: 12px; z-index: 2147483647; font: 14px/1.3 system-ui, sans-serif; }
+  #ds70-i18n-select { min-width: 118px; padding: 6px 28px 6px 9px; border: 1px solid currentColor; border-radius: 4px; background: Canvas; color: CanvasText; }
+  @media (max-width: 600px) { #ds70-i18n-control { top: auto; bottom: 12px; } }
+</style>
+<div id="ds70-i18n-control">
+  <label for="ds70-i18n-select" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Language</label>
+  <select id="ds70-i18n-select" aria-label="Language">
+    <option value="en">English</option><option value="it">Italiano</option><option value="ro">Română</option><option value="ru">Русский</option>
+  </select>
+</div>
+<script id="ds70-i18n-translations" type="application/json">{"en": {"text_001": "Rock Paper Scissors", "text_002": "user", "text_003": "comp", "text_004": "Paper covers rock. You win!", "text_005": "Make your move"}, "it": {"text_001": "Sasso Carta Forbici", "text_002": "giocatore", "text_003": "computer", "text_004": "La carta copre il sasso. Hai vinto!", "text_005": "Fai la tua mossa"}, "ro": {"text_001": "Piatră Hârtie Foarfecă", "text_002": "jucător", "text_003": "computer", "text_004": "Hârtia acoperă piatra. Ai câștigat!", "text_005": "Alege mutarea"}, "ru": {"text_001": "Камень, ножницы, бумага", "text_002": "игрок", "text_003": "компьютер", "text_004": "Бумага накрывает камень. Вы выиграли!", "text_005": "Сделайте ход"}}</script>
+<script id="ds70-i18n-runtime">
+(() => {
+  'use strict';
+  const supported = ['en', 'it', 'ro', 'ru'];
+  const storageKey = 'ds70.i18n.language';
+  const dictionaries = JSON.parse(document.getElementById('ds70-i18n-translations').textContent);
+  const select = document.getElementById('ds70-i18n-select');
+  const apply = (language) => {
+    const lang = supported.includes(language) ? language : 'en';
+    const dictionary = dictionaries[lang] || dictionaries.en;
+    document.querySelectorAll('[data-i18n]').forEach((node) => {
+      const value = dictionary[node.dataset.i18n];
+      if (typeof value === 'string') node.textContent = value;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+      const value = dictionary[node.dataset.i18nPlaceholder];
+      if (typeof value === 'string') node.setAttribute('placeholder', value);
+    });
+    document.querySelectorAll('[data-i18n-value]').forEach((node) => {
+      const value = dictionary[node.dataset.i18nValue];
+      if (typeof value === 'string') node.value = value;
+    });
+    document.querySelectorAll('*').forEach((node) => {
+      for (const attr of Array.from(node.attributes)) {
+        const match = attr.name.match(/^data-i18n-node-(\d+)$/);
+        if (!match) continue;
+        const textNodes = Array.from(node.childNodes).filter((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+        const target = textNodes[Number(match[1])];
+        const value = dictionary[attr.value];
+        if (target && typeof value === 'string') target.textContent = target.textContent.replace(target.textContent.trim(), value);
+      }
+    });
+    document.documentElement.lang = lang;
+    select.value = lang;
+    try { localStorage.setItem(storageKey, lang); } catch (_) {}
+  };
+  select.addEventListener('change', () => apply(select.value));
+  let initial = 'en';
+  try { initial = localStorage.getItem(storageKey) || 'en'; } catch (_) {}
+  apply(initial);
+})();
+</script>
+<!-- /ds70-i18n-automation -->
+</body>
 </html>
